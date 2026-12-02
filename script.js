@@ -1,20 +1,20 @@
 {
 /* =====================================================================
    CONTENT — edit these to fill in Hammad's real details.
-   Anything in [Square Brackets] is a placeholder.
+   The entries below are sample data.
    ===================================================================== */
-const PROJECTS = [
-  { tag: '[Category]', title: '[Project One]',   stack: '[Stack · Stack · Stack]', url: '#' },
-  { tag: '[Category]', title: '[Project Two]',   stack: '[Stack · Stack · Stack]', url: '#' },
-  { tag: '[Category]', title: '[Project Three]', stack: '[Stack · Stack · Stack]', url: '#' },
-  { tag: '[Category]', title: '[Project Four]',  stack: '[Stack · Stack · Stack]', url: '#' },
+const PROJECTS = [   // SAMPLE DATA — swap in your real projects and links
+  { tag: 'AI Assistant', title: 'StudyPilot',            stack: 'React · OpenAI API · Vercel',        url: '#' },
+  { tag: 'Full-stack',   title: 'CampusCart',            stack: 'JavaScript · MySQL · Tailwind CSS',  url: '#' },
+  { tag: 'Algorithms',   title: 'PathFinder Visualizer', stack: 'TypeScript · C++ · Canvas',          url: '#' },
+  { tag: 'Desktop App',  title: 'LibraryDesk',           stack: 'C# · SQL · OOP',                     url: '#' },
 ];
-const TIMELINE = [
-  { badge: 'Undergraduate',        dates: '[20XX – Present]', title: '[Degree Title]',            org: '[University Name]',   place: '[City]', text: '[One or two lines on what you study and focus on.]' },
-  { badge: 'Intermediate',         dates: '[20XX – 20XX]',    title: '[Intermediate Program]',    org: '[College Name]',      place: '[City]', text: '[One or two lines on this stage of your studies.]' },
-  { badge: 'Secondary School',     dates: '[20XX – 20XX]',    title: '[Matriculation / O-Level]', org: '[School Name]',       place: '[City]', text: '[A highlight or achievement from school.]' },
-  { badge: 'Experience',           dates: '[20XX]',           title: '[Job Title]',               org: '[Company Name]',      place: '[City]', text: '[What you did and what you were responsible for.]' },
-  { badge: 'Engineering Practice', dates: '[Ongoing]',        title: '[Practice Area]',           org: '[Focus / Specialty]', place: '',       text: '[What you build in your own time.]' },
+const TIMELINE = [   // SAMPLE DATA — swap in your real studies and experience
+  { badge: 'Undergraduate',        dates: '2022 – Present', title: 'BS Computer Science',         org: 'Capital Institute of Technology', place: 'Islamabad', text: 'Data structures, databases and software engineering; building full-stack and AI projects alongside coursework.' },
+  { badge: 'Intermediate',         dates: '2020 – 2022',    title: 'FSc Pre-Engineering',         org: 'Cadet College',                   place: 'Pakistan',  text: 'Mathematics and physics; first programs written in Python and C++.' },
+  { badge: 'Secondary School',     dates: '2018 – 2020',    title: 'Matriculation (Science)',     org: 'Model School',                    place: 'Islamabad', text: 'Computer science elective; led the school\'s first coding club.' },
+  { badge: 'Experience',           dates: 'Summer 2024',    title: 'Full-Stack Developer Intern', org: 'Northstar Labs',                  place: 'Islamabad', text: 'Built React dashboards and REST endpoints on MySQL; cut page load time by about 30%.' },
+  { badge: 'Engineering Practice', dates: 'Ongoing',        title: 'AI tools & web apps',         org: 'Independent projects',            place: '',          text: 'LLM-powered assistants, algorithm visualizers and open-source contributions.' },
 ];
 
 /* ===================================================================== */
@@ -25,7 +25,8 @@ const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const G = window.gsap, ST = window.ScrollTrigger;
 const hasGsap = !!(G && ST);
-if (hasGsap) G.registerPlugin(ST); else root.classList.add('no-gsap');
+const MP = window.MotionPathPlugin;
+if (hasGsap) G.registerPlugin(ST, ...(MP ? [MP] : [])); else root.classList.add('no-gsap');
 const EMAIL = document.body.dataset.email;
 
 /* ---------- Photo (falls back to the placeholder until assets/hammad.jpg exists) ---------- */
@@ -41,14 +42,15 @@ $$('.js-email-plain').forEach(a => { a.href = 'mailto:' + EMAIL; a.title = EMAIL
 
 /* ---------- Projects ---------- */
 const arrow = '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg>';
-$('#folders').innerHTML = PROJECTS.map(p => `
+const VIEWS = ['view-front', 'view-rear', 'view-side', 'view-top'];
+$('#folders').innerHTML = PROJECTS.map((p, i) => `
   <div class="rv">
     <a class="folder" href="${esc(p.url)}" aria-label="${esc(p.title)}">
       <span class="tab"></span><span class="bk"></span>
-      <span class="paper"><span class="inline-block rounded-[2px] bg-[#e9e9e7] px-[5px] py-px text-[9px] font-bold uppercase tracking-[.04em]">${esc(p.tag)}</span><b class="mt-[3px] block truncate text-[clamp(11.5px,.9vw,13.5px)] leading-[1.2] tracking-[-.02em]">${esc(p.title)}</b><small class="mt-px block truncate text-[10px] leading-[1.2] text-[#444] [transform:rotate(1.5deg)]">${esc(p.stack)}</small></span>
+      <span class="paper"><img class="paper-art" src="assets/cars/${VIEWS[i % VIEWS.length]}.webp" alt=""><span class="relative inline-block rounded-[2px] bg-[#e9e9e7] px-[5px] py-px text-[9px] font-bold uppercase tracking-[.04em]">${esc(p.tag)}</span><b class="relative mt-[3px] block truncate text-[clamp(11.5px,.9vw,13.5px)] leading-[1.2] tracking-[-.02em]">${esc(p.title)}</b><small class="relative mt-px block truncate text-[10px] leading-[1.2] text-[#444] [transform:rotate(1.5deg)]">${esc(p.stack)}</small></span>
       <span class="pocket"><b class="text-[clamp(13px,1.15vw,16.5px)] leading-[1.15] tracking-[-.03em]">${esc(p.title)}</b><i class="arr grid size-[30px] flex-none place-items-center rounded-md bg-[#2f2f31] text-white not-italic">${arrow}</i></span>
     </a>
-    <p class="mt-3 pl-[3px] text-[12px] uppercase tracking-[.01em] text-mute">${esc(p.tag)} <a class="text-[12.5px] font-semibold normal-case text-ink" href="${esc(p.url)}">View details ↗</a></p>
+    <p class="mt-3 pl-[3px] text-[12px] uppercase tracking-[.01em] text-mute">${esc(p.tag)} <a class="whitespace-nowrap text-[12.5px] font-semibold normal-case text-ink" href="${esc(p.url)}">View details ↗</a></p>
   </div>`).join('');
 
 /* ---------- Timeline ---------- */
@@ -87,7 +89,16 @@ function drawTimeline() {
     else { const [s1, s2] = splitCubic(...seg, .62); out += `<path d="${C(s1)}"/><path d="${C(s2)}" stroke-dasharray="3 5"/>`; }
   }
   tlpaths.innerHTML = out;
+  // one continuous path for the race car to follow
+  let race = `M${pts[0]}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i], p3 = pts[i + 1], dx = (p3[0] - p0[0]) * .5;
+    race += ` C${[p0[0] + dx, p0[1]]} ${[p3[0] - dx, p3[1]]} ${p3}`;
+  }
+  $('#raceline').setAttribute('d', race);
+  if (buildRaceCar) buildRaceCar();
 }
+let buildRaceCar = null;
 const tlObs = new ResizeObserver(drawTimeline); tlObs.observe(tl);
 
 /* ---------- Smooth scrolling (Lenis driven by GSAP's ticker) ---------- */
@@ -115,7 +126,7 @@ document.addEventListener('click', e => {
 /* ---------- Theme ---------- */
 $('#themeBtn').addEventListener('click', () => {
   root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-  try { localStorage.setItem('hk-theme', root.dataset.theme); } catch (e) {}
+  $('#themeColor').setAttribute('content', root.dataset.theme === 'dark' ? '#0c0d0e' : '#f2f1ee');   // mobile browser bar
   if (hasGsap && !reduce) G.fromTo('main, footer', { opacity: .6 }, { opacity: 1, duration: .5, ease: 'power2.out', clearProps: 'opacity' });
 });
 
@@ -148,6 +159,27 @@ if (hasGsap && !reduce) {
 
 /* ---------- Scroll animations ---------- */
 const fly = $('#fly'), flyIn = $('#flyIn'), sH = $('#slotHero'), sA = $('#slotAbout');
+/* Assembly section: pinned while the 3D wheel (wheel.js) explodes. Created before other
+   triggers so everything below accounts for the pin spacing. wheel.js reads HK.assembly. */
+window.HK = window.HK || {};
+HK.assembly = { progress: reduce ? .85 : 0, pinned: false };
+const steps = $$('#steps .step');
+const setStep = p => { const k = Math.min(steps.length - 1, Math.floor(p * steps.length * 1.05)); steps.forEach((s, i) => s.classList.toggle('on', i <= k)); };
+if (hasGsap && !reduce) {
+  const onUpdate = self => { HK.assembly.progress = self.progress; setStep(self.progress); };
+  // Wide, tall screens: pin the section while the wheel comes apart.
+  // Phones, tablets and short windows: no pin (it would hide the steps); explode as the section scrolls past.
+  G.matchMedia().add({ big: '(min-width: 900px) and (min-height: 620px)', small: '(max-width: 899px), (max-height: 619px)' }, ctx => {
+    const big = ctx.conditions.big;
+    ST.create(big
+      ? { trigger: '#assembly', pin: '#assemblyPin', start: 'top top', end: '+=150%', scrub: true, onUpdate }
+      : { trigger: '#assembly', start: 'top 70%', end: 'bottom 60%', scrub: true, onUpdate });
+    HK.assembly.pinned = big;
+  });
+} else steps.forEach(s => s.classList.add('on'));
+// If the Three.js module never arrives (offline, blocked CDN), show the sketch instead.
+setTimeout(() => { if (!HK.wheelReady) { $('#wheelCanvas').hidden = true; $('#wheelFallback').classList.remove('hidden'); } }, 7000);
+
 if (hasGsap && !reduce) {
   root.classList.add('flight');
 
@@ -164,12 +196,52 @@ if (hasGsap && !reduce) {
   const measure = () => { A = docRect(sH); B = docRect(sA); G.set(fly, { width: B.w, height: B.h }); };
   measure();
   ST.addEventListener('refreshInit', measure);
+  // web fonts change line heights after first paint; re-measure everything once they land
+  if (document.fonts) document.fonts.ready.then(() => ST.refresh());
   G.set(flyIn, { transformPerspective: 1000 });
   G.timeline({ scrollTrigger: { start: 0, end: () => Math.max(1, B.y + B.h / 2 - innerHeight / 2), scrub: 1.1, invalidateOnRefresh: true } })
     .fromTo(fly, { x: () => A.x + A.w / 2 - B.w / 2, y: () => A.y + A.h / 2 - B.h / 2, scale: () => A.w / B.w },
                  { x: () => B.x, y: () => B.y, scale: 1, ease: 'power2.inOut', duration: 1 }, 0)
     .fromTo(flyIn, { rotationX: 14, rotationY: 0 }, { rotationX: 0, rotationY: 360, ease: 'power2.inOut', duration: 1 }, 0)
     .to(flyIn, { rotationZ: -6, z: 70, duration: .5, ease: 'sine.inOut', yoyo: true, repeat: 1 }, 0);
+
+  // Hero blueprint plates drift; dimension lines draw outward from their labels
+  $$('.hero-plates .plate').forEach((pl, i) => G.to(pl, { yPercent: i % 2 ? -22 : -12, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } }));
+  G.from('.hero-plates .plate', { autoAlpha: 0, scale: .94, duration: 1.6, stagger: .12, ease: 'power2.out', delay: .4 });
+  G.from('.hero-dim > i', { scaleX: 0, scaleY: 0, duration: 1.2, ease: 'power3.inOut', delay: .9, stagger: .08 });
+  G.from('.hero-dim > span', { autoAlpha: 0, duration: .6, delay: 1.3 });
+
+  // Spec sheet: the car drives in from the right, brakes, settles on its springs
+  const carTl = G.timeline({ scrollTrigger: { trigger: '.car-stage', start: 'top 92%', end: 'center 55%', scrub: 1.2 } });
+  carTl.fromTo('#specCar', { xPercent: 75, skewX: -9, autoAlpha: 0 }, { xPercent: 0, skewX: 0, autoAlpha: 1, ease: 'power3.out', duration: 1 })
+       .fromTo('.speed path', { autoAlpha: 1, scaleX: 1.4, transformOrigin: '100% 50%' }, { autoAlpha: 0, scaleX: .2, ease: 'power2.out', duration: .9 }, 0)
+       .to('#specCar', { y: 5, rotation: .5, transformOrigin: '30% 100%', duration: .18, ease: 'power1.out' }, '>-.08')
+       .to('#specCar', { y: 0, rotation: 0, duration: .3, ease: 'back.out(3)' });
+  G.from('.spec-dim > i', { scaleX: 0, scaleY: 0, ease: 'power3.inOut', duration: 1.1, stagger: .06, scrollTrigger: { trigger: '.car-stage', start: 'center 70%' } });
+  G.from('.spec-dim > span', { autoAlpha: 0, duration: .5, delay: .6, scrollTrigger: { trigger: '.car-stage', start: 'center 70%' } });
+  G.from('.spec tr', { autoAlpha: 0, x: 18, duration: .6, stagger: .06, ease: 'power2.out', scrollTrigger: { trigger: '.spec', start: 'top 85%' } });
+
+  // Parts list: exploded aero drawing floats in, leader lines drop to each column
+  G.from('.aero img', { autoAlpha: 0, y: 40, scale: .96, duration: 1.2, ease: 'power3.out', scrollTrigger: { trigger: '.aero', start: 'top 85%' } });
+  G.from('.callouts .leader', { scaleY: 0, transformOrigin: '50% 0', duration: .9, stagger: .15, ease: 'power2.inOut', scrollTrigger: { trigger: '.callouts', start: 'top 85%' } });
+
+  // Experience: the side-view car drives the race line, lighting nodes as it passes
+  const car = $('#racecar'), nodes = () => $$('.node', tl);
+  let carTween = null;
+  buildRaceCar = () => {
+    if (!MP || innerWidth < 900) return;
+    if (!/C/.test($('#raceline').getAttribute('d') || '')) return;   // timeline not drawn yet
+    if (carTween) { if (carTween.scrollTrigger) carTween.scrollTrigger.kill(); carTween.kill(); carTween = null; }
+    try { carTween = G.to(car, {
+      motionPath: { path: '#raceline', align: '#raceline', alignOrigin: [.5, .86], autoRotate: true },
+      ease: 'none',
+      scrollTrigger: {
+        trigger: tl, start: 'top 80%', end: 'bottom 70%', scrub: 1,
+        onUpdate: self => { const n = nodes(); n.forEach((el, i) => el.classList.toggle('lit', self.progress >= i / (n.length - 1) - .02)); },
+      },
+    }); } catch (err) { carTween = null; car.style.display = 'none'; }
+  };
+  buildRaceCar();
 
   // Reveals
   G.set('.rv', { autoAlpha: 0, y: 26 });
@@ -252,113 +324,52 @@ $('#sugs').innerHTML = ['What\'s his tech stack?', 'Show projects', 'Experience'
 $('#sugs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) ask(b.textContent); });
 $('#chatForm').addEventListener('submit', e => { e.preventDefault(); const i = $('#chatIn'); const q = i.value.trim(); if (q) { ask(q); i.value = ''; } });
 
-/* ---------- Footer crowd: original line-art people that walk on click ---------- */
-function rng(seed) { return () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
-const INK = '#111', PAPER = '#fff';
-function person(r) {
-  const pick = a => a[Math.floor(r() * a.length)];
-  const shirtDark = r() < .22, shirt = shirtDark ? INK : PAPER, line = shirtDark ? PAPER : INK;
-  const hair = pick(['short', 'short', 'side', 'curly', 'long', 'long', 'bun', 'bald', 'cap', 'grey']);
-  let g = '';
-  g += `<path d="M-58 260 L-58 -52 Q-58 -92 -20 -97 L20 -97 Q58 -92 58 -52 L58 260 Z" fill="${shirt}" stroke="${INK}"/>`;
-  g += `<path d="M-40 -42 L-40 260 M40 -42 L40 260" stroke="${line}" fill="none"/>`;
-  const col = pick(['crew', 'v', 'polo', 'hood', 'stripes']);
-  if (col === 'crew') g += `<path d="M-17 -97 Q0 -82 17 -97" fill="none" stroke="${line}"/>`;
-  if (col === 'v') g += `<path d="M-19 -97 L0 -70 L19 -97" fill="${shirtDark ? INK : PAPER}" stroke="${line}"/>`;
-  if (col === 'polo') g += `<path d="M-20 -98 L-9 -78 L0 -92 L9 -78 L20 -98 M0 -92 L0 -60" fill="none" stroke="${line}"/><circle cx="0" cy="-72" r="1.8" fill="${line}"/><rect x="18" y="-62" width="16" height="18" rx="2" fill="none" stroke="${line}"/>`;
-  if (col === 'hood') g += `<path d="M-30 -96 Q0 -66 30 -96 M-10 -80 L-12 -48 M10 -80 L12 -48" fill="none" stroke="${line}"/>`;
-  if (col === 'stripes') for (let y = -70; y < 60; y += 14) g += `<path d="M-57 ${y} L57 ${y}" stroke="${line}"/>`;
-  g += `<path d="M-10 -128 L-10 -97 L10 -97 L10 -128" fill="${PAPER}" stroke="${INK}"/>`;
-  if (hair === 'long') g += `<path d="M-31 -146 Q-36 -192 0 -188 Q36 -192 31 -146 L36 -96 Q0 -88 -36 -96 Z" fill="${INK}"/>`;
-  g += `<ellipse cx="-24" cy="-148" rx="5" ry="8" fill="${PAPER}" stroke="${INK}"/><ellipse cx="24" cy="-148" rx="5" ry="8" fill="${PAPER}" stroke="${INK}"/>`;
-  g += `<ellipse cx="0" cy="-150" rx="24" ry="28" fill="${PAPER}" stroke="${INK}"/>`;
-  const H = {
-    short: `<path d="M-25 -150 Q-28 -186 0 -183 Q28 -186 25 -150 Q22 -168 2 -167 Q-20 -170 -25 -150Z" fill="${INK}"/>`,
-    side: `<path d="M-25 -148 Q-30 -190 4 -184 Q30 -182 25 -152 Q14 -172 -6 -164 Q-18 -160 -25 -148Z" fill="${INK}"/>`,
-    curly: [[-20, -168], [-10, -176], [2, -179], [14, -175], [22, -165], [-25, -157], [25, -156]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10" fill="${INK}"/>`).join(''),
-    long: `<path d="M-25 -150 Q-22 -182 0 -180 Q22 -182 25 -150 Q10 -172 -6 -168 Q-18 -164 -25 -150Z" fill="${INK}"/>`,
-    bun: `<circle cx="0" cy="-186" r="12" fill="${INK}"/><path d="M-25 -150 Q-26 -182 0 -180 Q26 -182 25 -150 Q14 -170 0 -169 Q-14 -170 -25 -150Z" fill="${INK}"/>`,
-    bald: `<path d="M-23 -160 Q-27 -150 -24 -140 M23 -160 Q27 -150 24 -140" fill="none" stroke="${INK}"/>`,
-    cap: `<path d="M-27 -158 Q-27 -188 0 -188 Q27 -188 27 -158 Z" fill="${INK}"/><path d="M0 -158 L44 -156" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>`,
-    grey: `<path d="M-26 -150 Q-30 -188 0 -185 Q30 -188 26 -150 Q20 -170 0 -170 Q-20 -170 -26 -150Z" fill="${PAPER}" stroke="${INK}"/><path d="M-14 -178 q4 6 8 0 q4 6 8 0 q4 6 8 0" fill="none" stroke="${INK}"/>`,
-  };
-  g += H[hair];
-  g += `<path d="M-14 -160 L-5 -161 M5 -161 L14 -160" stroke="${INK}"/><circle cx="-9" cy="-150" r="2.6" fill="${INK}"/><circle cx="9" cy="-150" r="2.6" fill="${INK}"/><path d="M0 -148 Q-3 -141 2 -140" fill="none" stroke="${INK}"/>`;
-  const glasses = r() < .3, beard = hair !== 'long' && hair !== 'bun' && r() < .25;
-  if (glasses) g += `<circle cx="-9" cy="-150" r="7.5" fill="none" stroke="${INK}"/><circle cx="9" cy="-150" r="7.5" fill="none" stroke="${INK}"/><path d="M-2 -151 L2 -151" stroke="${INK}"/>`;
-  if (beard) g += `<path d="M-24 -150 Q-22 -118 0 -116 Q22 -118 24 -150 Q14 -130 0 -131 Q-14 -130 -24 -150Z" fill="${INK}"/><path d="M-6 -134 Q0 -131 6 -134" stroke="${PAPER}" fill="none"/>`;
-  else g += pick([`<path d="M-8 -136 Q0 -128 8 -136" fill="none" stroke="${INK}"/>`, `<path d="M-9 -137 Q0 -124 9 -137Z" fill="${INK}"/>`, `<path d="M-6 -134 L6 -134" stroke="${INK}"/>`]);
-  if (!beard && r() < .2) g += `<path d="M-10 -139 Q0 -145 10 -139 Q0 -137 -10 -139Z" fill="${INK}"/>`;
-  if (hair !== 'cap' && r() < .15) g += `<path d="M-28 -150 Q-28 -194 0 -194 Q28 -194 28 -150" fill="none" stroke="${INK}" stroke-width="5"/><rect x="-33" y="-160" width="10" height="20" rx="4" fill="${INK}"/><rect x="23" y="-160" width="10" height="20" rx="4" fill="${INK}"/>`;
-  if ((hair === 'long' || hair === 'bun') && r() < .6) g += `<circle cx="-24" cy="-137" r="3" fill="none" stroke="${INK}"/><circle cx="24" cy="-137" r="3" fill="none" stroke="${INK}"/>`;
-  return g;
-}
-
-const crowd = $('#crowd'), rowsEl = $('#crowdRows'), hint = $('#crowdHint'), wm = $('#wm');
-let walk = null, idle = null, walking = false, crowdW = 0;
-const ROWS = [
-  { y: .58, s: .78, gap: 150, speed: 34 },   // back: small, slow
-  { y: .86, s: .95, gap: 165, speed: 48 },
-  { y: 1.16, s: 1.12, gap: 185, speed: 64 }, // front: big, fast
-];
-function buildCrowd() {
-  const W = crowd.clientWidth, H = crowd.clientHeight;
-  if (!W || !H) return;
-  if (walk) walk.kill();
-  if (idle) idle.kill();
-  const r = rng(20261202), k = H / 320, margin = 100 * k;
-  let html = '';
-  const spans = [];
-  ROWS.forEach((row, ri) => {
-    const start = -margin - r() * 30;
-    let x = start;
-    while (x < W + margin) {
-      if (r() > .14) {
-        const s = row.s * k * (.92 + r() * .16);
-        html += `<div class="fig" data-row="${ri}" data-c="${x.toFixed(1)}" style="left:${(x - 64 * s).toFixed(1)}px;top:${(row.y * H - 204 * s).toFixed(1)}px;width:${(128 * s).toFixed(1)}px;height:${(464 * s).toFixed(1)}px"><div class="bob size-full"><svg viewBox="-64 -204 128 464" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${person(r)}</svg></div></div>`;
-      }
-      x += row.gap * k * (.8 + r() * .5);
-    }
-    spans.push([start, x]);                     // seamless loop: period = generated extent
-  });
-  rowsEl.innerHTML = html;
-  if (!hasGsap) return;
-  G.set(wm, { x: 0 });                          // a rebuild starts the watermark from rest too
-
-  walk = G.timeline({ paused: true });
-  walk.timeScale(0);
-  ROWS.forEach((row, ri) => {
-    const figs = $$(`.fig[data-row="${ri}"]`, rowsEl);
-    if (!figs.length) return;
-    const [a, b] = spans[ri], P = b - a, wrap = G.utils.wrap(a, b);
-    walk.to(figs, {
-      x: `+=${P}`, duration: P / (row.speed * k), ease: 'none', repeat: -1,
-      modifiers: { x: (v, t) => { const c = +t.dataset.c; return (wrap(c + parseFloat(v)) - c) + 'px'; } },
-    }, 0);
-  });
-  if (!reduce) {
-    const bobs = $$('.bob', rowsEl), svgs = $$('.fig svg', rowsEl);
-    walk.to(bobs, { y: -5 * k, duration: .27, ease: 'sine.inOut', yoyo: true, repeat: -1, stagger: { each: .045, from: 'random' } }, 0);
-    walk.fromTo(svgs, { rotation: -2.2 }, { rotation: 2.2, transformOrigin: '50% 60%', duration: .54, ease: 'sine.inOut', yoyo: true, repeat: -1, stagger: { each: .045, from: 'random' } }, 0);
-    walk.to(wm, { x: -90 * k, duration: 9, ease: 'sine.inOut', yoyo: true, repeat: -1 }, 0);
-    idle = G.timeline();
-    idle.to(svgs, { scaleY: 1.014, transformOrigin: '50% 100%', duration: 1.8, ease: 'sine.inOut', yoyo: true, repeat: -1, stagger: { each: .06, from: 'random' } });
+/* ---------- Footer illustration: reveal, parallax, and the car launches on click ---------- */
+{
+  const art = $('#footerArt'), scene = $('#footerScene'), wm = $('#wm'), car = $('#footerCar'),
+        hint = $('#footerHint'), speed = $('#footerSpeed'), puffs = $('#footerPuffs');
+  if (hasGsap && !reduce) {
+    G.fromTo(scene, { clipPath: 'inset(100% 0 0 0)', yPercent: 8, scale: 1.08 },
+      { clipPath: 'inset(0% 0 0 0)', yPercent: 0, scale: 1, ease: 'power2.out',
+        scrollTrigger: { trigger: art, start: 'top 95%', end: 'top 35%', scrub: 1 } });
+    G.fromTo(wm, { x: 80 }, { x: -80, ease: 'none',
+      scrollTrigger: { trigger: art, start: 'top bottom', end: 'bottom top', scrub: true } });
   }
-  if (walking) { walk.play(); walk.timeScale(reduce ? .5 : 1); }
+
+  // exhaust puffs sit on the four tailpipes (positions in % of the car layer)
+  const PIPES = [[66, 71], [70.5, 71], [76, 71], [80.5, 71]];
+  puffs.innerHTML = PIPES.map(([x, y]) => `<i class="absolute block size-[7%] rounded-full opacity-0" style="left:${x}%;top:${y}%;aspect-ratio:1;height:auto;background:radial-gradient(circle,rgb(60 60 60/.55),rgb(60 60 60/0) 70%);transform:translate(-50%,-50%)"></i>`).join('');
+
+  let busy = false;
+  function launch() {
+    if (busy) return;
+    busy = true;
+    art.setAttribute('aria-label', 'The car is driving off');
+    hint.textContent = 'Vroom…';
+    if (!hasGsap) { car.style.visibility = 'hidden'; setTimeout(() => { car.style.visibility = ''; busy = false; hint.textContent = 'Click to launch ↝'; }, 1600); return; }
+    const done = () => { busy = false; art.setAttribute('aria-label', 'Launch the car'); hint.textContent = 'Click to launch ↝'; };
+    if (reduce) {
+      G.timeline({ onComplete: done }).to(car, { autoAlpha: 0, duration: .4 }).to(car, { autoAlpha: 1, duration: .5, delay: .8 });
+      return;
+    }
+    const tl = G.timeline({ onComplete: done });
+    // rev: the car squats and shivers, exhaust puffs
+    tl.to(car, { y: 3, duration: .14, ease: 'power1.out' })
+      .to(car, { x: '+=1.5', duration: .045, repeat: 7, yoyo: true, ease: 'none' }, '<')
+      .fromTo('#footerPuffs i', { autoAlpha: .9, scale: .4 }, { autoAlpha: 0, scale: 2.6, xPercent: -40, yPercent: 20, duration: .9, stagger: .06, ease: 'power2.out' }, '<.1')
+      // launch: down the road toward the vanishing point on the right
+      .to(car, { scale: .06, x: 0, y: 0, transformOrigin: '96% 84%', filter: 'blur(1.2px)', duration: 1.25, ease: 'power3.in' }, '>-.45')
+      .fromTo(speed, { autoAlpha: 0, scaleX: .2, transformOrigin: '100% 50%' }, { autoAlpha: .7, scaleX: 1, duration: .5, ease: 'power2.out' }, '<.35')
+      .to(speed, { autoAlpha: 0, duration: .6 }, '>')
+      .set(car, { autoAlpha: 0 })
+      // a beat later it rolls back into its spot
+      .set(car, { scale: 1, filter: 'blur(0px)', x: 60, transformOrigin: '50% 50%' }, '+=.7')
+      .to(car, { autoAlpha: 1, x: 0, duration: 1.1, ease: 'power3.out' })
+      .to(car, { y: 2, duration: .12, ease: 'power1.out' }, '>-.15')
+      .to(car, { y: 0, duration: .35, ease: 'back.out(3)' });
+    G.fromTo(hint, { scale: .88 }, { scale: 1, duration: .45, ease: 'back.out(3)' });
+  }
+  art.addEventListener('click', launch);
+  art.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); launch(); } });
 }
-function toggleWalk() {
-  if (!walk) return;
-  walking = !walking;
-  crowd.setAttribute('aria-pressed', walking);
-  crowd.setAttribute('aria-label', walking ? 'Stop the crowd' : 'Make the crowd walk');
-  hint.textContent = walking ? 'Click to stop' : 'Click the crowd ↝';
-  if (walking) { walk.play(); G.to(walk, { timeScale: reduce ? .5 : 1, duration: 1, ease: 'power2.out', overwrite: true }); }
-  else G.to(walk, { timeScale: 0, duration: .9, ease: 'power2.out', overwrite: true, onComplete: () => walk.pause() });
-  G.fromTo(hint, { scale: .88 }, { scale: 1, duration: .45, ease: 'back.out(3)' });
-}
-crowd.addEventListener('click', toggleWalk);
-crowd.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleWalk(); } });
-if (!hasGsap) hint.hidden = true;
-const crowdObs = new ResizeObserver(() => { if (crowd.clientWidth !== crowdW) { crowdW = crowd.clientWidth; buildCrowd(); } });
-crowdObs.observe(crowd);
 }

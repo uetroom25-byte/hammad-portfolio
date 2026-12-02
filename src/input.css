@@ -1,7 +1,7 @@
 /*
   VOICE  quiet, confident engineer's portfolio: monochrome, lots of air
   IDEA   a printed type specimen + a desk of folders, rebuilt from the reference video
-  PICTURE the portrait card that flips through 3D space from hero to About; a crowd that walks on click
+  PICTURE the portrait card that flips through 3D space from hero to About; an ink crowd-and-car scene closing the footer
   COLOUR off-white paper #F2F1EE, ink #111, hairline greys, near-black footer #05080A
   TYPE   Inter Tight 800, tight tracking for display; 400–600 for text
   LAYOUT 922px column, staggered grids, footer bleeds full width
@@ -11,6 +11,8 @@
 @source "../script.js";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+/* laptop-height screens (e.g. 1366x768): tighten the pinned Assembly section so it fits */
+@custom-variant short (@media (max-height: 880px));
 
 :root {
   color-scheme: light;
@@ -18,6 +20,7 @@
   --c-card: #ffffff;  --c-field: #ebeae6; --c-plate: #f7f6f3;
   --c-btn: #111111;   --c-btn-ink: #ffffff;
   --c-folder: #1d1d1e; --c-folder-bk: #2a2a2b;
+  --c-scroll: #c4c2bc; --c-scroll-hover: #8d8b86;
 }
 [data-theme=dark] {
   color-scheme: dark;
@@ -25,6 +28,7 @@
   --c-card: #161719;  --c-field: #1f2022; --c-plate: #1a1b1d;
   --c-btn: #f2f1ee;   --c-btn-ink: #111111;
   --c-folder: #232426; --c-folder-bk: #303133;
+  --c-scroll: #34363a; --c-scroll-hover: #5a5c61;
 }
 
 @theme inline {
@@ -55,6 +59,14 @@
 @layer base {
   html { scroll-padding-top: 80px; }
   body { overflow-x: clip; -webkit-font-smoothing: antialiased; }
+  /* scrollbars follow the theme: a slim pill on the page colour */
+  html { scrollbar-width: thin; scrollbar-color: var(--c-scroll) var(--c-paper); }
+  ::-webkit-scrollbar { width: 11px; height: 11px; }
+  ::-webkit-scrollbar-track { background: var(--c-paper); }
+  ::-webkit-scrollbar-thumb { background: var(--c-scroll); border: 3px solid var(--c-paper); border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--c-scroll-hover); }
+  ::-webkit-scrollbar-corner { background: var(--c-paper); }
+  #msgs { scrollbar-color: var(--c-scroll) var(--c-card); }
   :focus-visible { outline: 2px solid var(--c-ink); outline-offset: 3px; border-radius: 4px; }
   /* Lenis */
   html.lenis, html.lenis body { height: auto; }
@@ -93,7 +105,85 @@
   .tl-svg path { fill: none; stroke: var(--c-ink); stroke-width: 1.4; }
   .node::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c-ink); }
 
-  /* crowd */
-  .fig { position: absolute; will-change: transform; }
-  .fig svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  /* ---------- car-blueprint layer ---------- */
+  /* drafting grid on the paper */
+  .bp-grid {
+    background-image:
+      linear-gradient(to right, color-mix(in srgb, var(--c-ink) 4%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--c-ink) 4%, transparent) 1px, transparent 1px),
+      linear-gradient(to right, color-mix(in srgb, var(--c-ink) 2.2%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--c-ink) 2.2%, transparent) 1px, transparent 1px);
+    background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+    background-position: center top;
+  }
+  /* cut-outs from cars.png (tools/crop-cars.py): transparent WebP line art, so no blending needed.
+     Dark theme inverts the ink to white linework; hue-rotate keeps the red accents red. */
+  .sketch { user-select: none; -webkit-user-drag: none; }
+  /* Dark theme: the drawings keep their light-theme look and sit on a paper sheet
+     (dark ink on the dark page would vanish; inverting them turned the car into a negative). */
+  [data-theme=dark] .sketch, [data-theme=dark] .sheet {
+    background-color: #f2f1ee; border-radius: 14px;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / .06), 0 24px 48px -24px rgb(0 0 0 / .7);
+  }
+  [data-theme=dark] .sketch { padding: clamp(6px, 2.5%, 20px); mask-image: none; }
+  [data-theme=dark] .sheet .sketch { background: none; box-shadow: none; padding: 0; }
+  [data-theme=dark] .sheet .dim { color: #6b6b6b; }
+  /* the faint hero plates: a soft paper vignette instead of a hard card */
+  [data-theme=dark] .plate { box-shadow: none; border-radius: 0;
+    -webkit-mask-image: radial-gradient(closest-side, #000 30%, transparent 100%);
+            mask-image: radial-gradient(closest-side, #000 30%, transparent 100%); }
+  .feather { mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 62%, transparent 100%); }
+  .feather-x { mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent); }
+
+  /* aero callout labels */
+  .callout-tag { position: absolute; left: 44px; top: 10px; font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--c-mute); white-space: nowrap; }
+
+  /* figure captions + title block */
+  .fig-cap { font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--c-mute); display: flex; align-items: center; gap: 10px; }
+  .fig-cap::before { content: ""; width: 22px; height: 1px; background: currentColor; }
+  .tblock { display: grid; grid-template-columns: auto auto; border: 1px solid color-mix(in srgb, var(--c-ink) 35%, transparent); font-size: 9.5px; letter-spacing: .06em; text-transform: uppercase; }
+  .tblock > div { padding: 5px 9px; border: .5px solid color-mix(in srgb, var(--c-ink) 22%, transparent); }
+  .tblock b { display: block; font-size: 11px; letter-spacing: 0; color: var(--c-ink); font-weight: 700; }
+  .tblock span { color: var(--c-mute); }
+
+  /* dimension lines: |<—— label ——>| */
+  .dim { display: flex; align-items: center; gap: 10px; color: var(--c-mute); font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+  .dim > i { position: relative; flex: 1; height: 1px; background: currentColor; }
+  .dim > i:first-child { transform-origin: 100% 50%; }
+  .dim > i:last-child { transform-origin: 0 50%; }
+  .dim > i:first-child::before, .dim > i:last-child::after { content: ""; position: absolute; top: -4px; width: 1px; height: 9px; background: currentColor; }
+  .dim > i:first-child::before { left: 0; } .dim > i:last-child::after { right: 0; }
+  .dim > i:first-child::after, .dim > i:last-child::before { content: ""; position: absolute; top: -3px; border: 3.5px solid transparent; }
+  .dim > i:first-child::after { left: 1px; border-right: 6px solid currentColor; border-left: 0; }
+  .dim > i:last-child::before { right: 1px; border-left: 6px solid currentColor; border-right: 0; }
+  .dim.v { flex-direction: column; width: 14px; }
+  .dim.v > i { width: 1px; height: auto; flex: 1; }
+  .dim.v > span { writing-mode: vertical-rl; transform: rotate(180deg); }
+  .dim.v > i:first-child { transform-origin: 50% 100%; } .dim.v > i:last-child { transform-origin: 50% 0; }
+  .dim.v > i:first-child::before, .dim.v > i:last-child::after { top: auto; left: -4px; width: 9px; height: 1px; }
+  .dim.v > i:first-child::before { top: 0; } .dim.v > i:last-child::after { bottom: 0; right: auto; }
+  .dim.v > i:first-child::after { top: 1px; left: -3px; border: 3.5px solid transparent; border-bottom: 6px solid currentColor; border-top: 0; }
+  .dim.v > i:last-child::before { top: auto; bottom: 1px; right: auto; left: -3px; border: 3.5px solid transparent; border-top: 6px solid currentColor; border-bottom: 0; }
+
+  /* spec table */
+  .spec { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .spec th { text-align: left; font-weight: 500; color: var(--c-mute); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; padding: 9px 12px 9px 0; white-space: nowrap; vertical-align: top; }
+  .spec td { padding: 9px 0; font-weight: 600; letter-spacing: -.01em; }
+  .spec tr { border-bottom: 1px solid var(--c-line); }
+
+  /* assembly steps */
+  .step { opacity: .32; transition: opacity .4s; }
+  .step.on { opacity: 1; }
+  .step .n { font-variant-numeric: tabular-nums; }
+
+  /* race-line car + lit nodes */
+  .node.lit { background: var(--c-ink); }
+  .node.lit::after { background: var(--c-paper); }
+  .racecar { position: absolute; left: 0; top: 0; width: 96px; pointer-events: none; z-index: 2; display: none; }
+  @media (min-width: 900px) { .racecar { display: block; } }
+  .racecar img { transform: scaleX(-1); }
+
+  /* folder paper thumbnail */
+  .folder .paper .paper-art { position: absolute; right: 4%; bottom: 6%; height: 70%; width: auto; opacity: .38; }
+
 }
