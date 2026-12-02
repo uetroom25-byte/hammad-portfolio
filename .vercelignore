@@ -1,0 +1,11 @@
+# Files in the repo that the live site doesn't need. Vercel leaves them out of the deployment,
+# so they aren't publicly downloadable. The site itself: index.html, styles.css, *.js, favicon.ico, assets/
+chrome_ktivYrQ47l.mp4
+hammad_photo.png
+assets/cars.png
+assets/a_wide_high_contrast_black_and_white_manga_ink_il.png
+src/
+tools/
+README.md
+package.json
+package-lock.json
