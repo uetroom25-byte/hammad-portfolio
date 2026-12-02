@@ -332,6 +332,66 @@ $('#sugs').innerHTML = ['What\'s his tech stack?', 'Show projects', 'Experience'
 $('#sugs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) ask(b.textContent); });
 $('#chatForm').addEventListener('submit', e => { e.preventDefault(); const i = $('#chatIn'); const q = i.value.trim(); if (q) { ask(q); i.value = ''; } });
 
+/* ---------- Engine sound: synthesised with Web Audio (no audio file) ----------
+   "Vroom vroom": two throttle blips while the car revs, then the launch with one gear change,
+   fading and dropping in pitch as it disappears down the road. Times (s) match the footer timeline. */
+function engineSound(ctx, dest, t) {
+  const END = 2.7;
+  const at = (param, pts, k = 1, exp = false) => {
+    param.setValueAtTime(pts[0][1] * k, t);
+    pts.slice(1).forEach(([s, v]) => exp ? param.exponentialRampToValueAtTime(v * k, t + s) : param.linearRampToValueAtTime(v * k, t + s));
+  };
+  // engine speed (Hz of the main tone): idle, blip, blip, launch, shift, pull away, doppler drop
+  const RPM = [[0, 46], [.16, 150], [.36, 62], [.52, 172], [.72, 80], [1.25, 205], [1.33, 128], [1.95, 215], [2.6, 165]];
+  const THROTTLE = [[0, .2], [.08, .95], [.3, .4], [.44, 1], [.66, .45], [.8, 1], [1.3, .8], [1.4, 1], [1.95, .45], [2.6, 0]];
+  const TONE = [[0, 500], [.16, 2300], [.36, 700], [.52, 2700], [.72, 900], [1.25, 3200], [1.33, 1900], [1.95, 1300], [2.6, 350]];
+
+  const out = ctx.createGain(); out.gain.value = 0;
+  const comp = ctx.createDynamicsCompressor();
+  const volume = ctx.createGain(); volume.gain.value = 2;      // overall loudness (1 = original, 2 ≈ +6 dB)
+  out.connect(comp).connect(volume).connect(dest);
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 3;
+  const grit = ctx.createWaveShaper();
+  grit.curve = Float32Array.from({ length: 1024 }, (_, i) => Math.tanh(3 * (i / 511.5 - 1)));
+  const pulse = ctx.createGain(); pulse.gain.value = .6;          // cylinder firing: amplitude pulses
+  pulse.connect(grit).connect(lp).connect(out);
+
+  const saw = ctx.createOscillator(); saw.type = 'sawtooth';
+  const saw2 = ctx.createOscillator(); saw2.type = 'sawtooth'; saw2.detune.value = 14;
+  const sub = ctx.createOscillator(); sub.type = 'square';
+  const subGain = ctx.createGain(); subGain.gain.value = .5;
+  saw.connect(pulse); saw2.connect(pulse); sub.connect(subGain).connect(pulse);
+  const lfo = ctx.createOscillator(); lfo.type = 'triangle';
+  const lfoDepth = ctx.createGain(); lfoDepth.gain.value = .4;
+  lfo.connect(lfoDepth).connect(pulse.gain);
+
+  // exhaust hiss: band-passed noise that follows the throttle
+  const noise = ctx.createBufferSource();
+  const buf = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * END), ctx.sampleRate);
+  const d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  noise.buffer = buf;
+  const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 700; bp.Q.value = .7;
+  const hiss = ctx.createGain(); hiss.gain.value = 0;
+  noise.connect(bp).connect(hiss).connect(out);
+
+  at(saw.frequency, RPM, 1, true); at(saw2.frequency, RPM, 1, true); at(sub.frequency, RPM, .5, true); at(lfo.frequency, RPM, .5, true);
+  at(lp.frequency, TONE, 1, true);
+  at(out.gain, THROTTLE, .5);
+  at(hiss.gain, THROTTLE, .12);
+  [saw, saw2, sub, lfo, noise].forEach(n => { n.start(t); n.stop(t + END); });
+  saw.onended = () => out.disconnect();
+}
+let audioCtx = null;
+function vroom() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  try {
+    audioCtx = audioCtx || new AC();            // created on the click itself, so browsers allow it to play
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    engineSound(audioCtx, audioCtx.destination, audioCtx.currentTime + .02);
+  } catch (e) { /* no sound is fine */ }
+}
+
 /* ---------- Footer illustration: reveal, parallax, and the car launches on click ---------- */
 {
   const art = $('#footerArt'), scene = $('#footerScene'), wm = $('#wm'), car = $('#footerCar'),
@@ -352,6 +412,7 @@ $('#chatForm').addEventListener('submit', e => { e.preventDefault(); const i = $
   function launch() {
     if (busy) return;
     busy = true;
+    vroom();
     art.setAttribute('aria-label', 'The car is driving off');
     hint.textContent = 'Vroom…';
     if (!hasGsap) { car.style.visibility = 'hidden'; setTimeout(() => { car.style.visibility = ''; busy = false; hint.textContent = 'Click to launch ↝'; }, 1600); return; }
