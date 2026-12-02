@@ -7,11 +7,15 @@ GSAP, Lenis and Three.js load from CDNs. Tailwind is compiled once into `styles.
 ## Run it
 ```bash
 npm install          # first time only (installs the Tailwind CLI)
-npm run build        # compiles src/input.css -> styles.css
+npm run css          # compiles src/input.css -> styles.css
 python3 -m http.server 8080   # then open http://localhost:8080
 ```
 Use `npm run dev` while editing classes; it rebuilds `styles.css` on every save.
-Deploy by uploading `index.html`, `styles.css`, `script.js`, `wheel.js` and `assets/` to any static host (GitHub Pages, Netlify, Vercel).
+
+## Deploy (Vercel)
+`npm run build` compiles `styles.css`, then `tools/build-site.mjs` copies only what the live site needs into `public/`: the HTML, CSS, JS, favicon and `assets/`, without the source drawings. Vercel serves that folder.
+In Vercel, import the repo with **Application Preset: Other**, Root Directory `./`, and the Build, Output and Install fields left empty. Vercel then runs `npm install` and `npm run build` and serves `public/`. Every push to `main` redeploys.
+Other static hosts work the same way: run `npm run build` and upload `public/`. `public/` is build output and is git-ignored.
 
 ## Fill in your details
 - **Email:** `data-email` on `<body>` in `index.html`. It's used everywhere on the page.
@@ -20,7 +24,7 @@ Deploy by uploading `index.html`, `styles.css`, `script.js`, `wheel.js` and `ass
 - **Projects and timeline:** the `PROJECTS` and `TIMELINE` arrays at the top of `script.js`.
 - **Skills:** the chip lists in the Tech Stack section of `index.html`.
 - **Hero tagline phrases:** `data-phrases` on `#typed`, separated by `|`.
-- **Theme tokens:** colours and fonts live in `src/input.css`. Run `npm run build` after changing them.
+- **Theme tokens:** colours and fonts live in `src/input.css`. Run `npm run css` after changing them.
 - **Theme:** every visit opens in the light theme. The sun button switches to dark for the rest of that visit; nothing is saved. Scrollbars and the mobile browser bar colour follow the theme. The scrollbar colours are `--c-scroll` and `--c-scroll-hover` in `src/input.css`.
 
 ## Car art

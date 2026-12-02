@@ -1,2 +1,4 @@
 node_modules/
 tools/bin/
+public/
+tools/__pycache__/

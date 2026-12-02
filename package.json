@@ -2,9 +2,10 @@
   "name": "hammad-portfolio",
   "private": true,
   "version": "2.0.0",
-  "description": "Hammad Khan — portfolio (Tailwind CSS v4 + GSAP)",
+  "description": "Hammad Khan \u2014 portfolio (Tailwind CSS v4 + GSAP)",
   "scripts": {
-    "build": "tailwindcss -i src/input.css -o styles.css --minify",
+    "build": "npm run css && node tools/build-site.mjs",
+    "css": "tailwindcss -i src/input.css -o styles.css --minify",
     "dev": "tailwindcss -i src/input.css -o styles.css --watch"
   },
   "devDependencies": {
