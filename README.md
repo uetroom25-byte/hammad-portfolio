@@ -44,6 +44,21 @@ The "HK" monogram is a slanted H and K on a near-black tile, with the red trim s
 
 The mark is also inlined in the nav pill and the footer. Rerun the script after changing its shapes or colours.
 
+## Loading intro
+The first time the site opens in a browser tab, `loader.js` plays a short intro, about 5 seconds:
+1. "HAMMAD KHAN" streaks in from the left.
+2. An original sports coupe, built in Three.js in the same paper-and-ink style, assembles from its parts: chassis, wheels, engine, seats, body panels, cabin, glass, wing, splitter.
+3. The car launches off to the right behind a red slash, "Loading complete" appears, and the page is revealed by a diagonal wipe as the hero animates in.
+
+How it behaves:
+- The loading bar waits for the page and its fonts, but never more than 2.5 s extra.
+- **Skip intro**, Esc, Enter or a click jumps straight to the reveal.
+- Reloading the same tab goes straight to the site. To replay the intro, open the site in a new tab, or run `sessionStorage.removeItem('hk-intro')` in the console and reload.
+- With *reduce motion* on, no intro is shown.
+- If Three.js can't load, the intro still plays without the car. If `loader.js` never runs, a safety timer in `index.html` removes the overlay after 5 s.
+
+To turn the intro off, open the script in the `<head>` of `index.html` and change `intro = !sessionStorage.getItem('hk-intro') && …` to `intro = false`. The page then shows straight away, and `loader.js` removes the unused overlay.
+
 ## Motion
 - **Spec sheet:** the car drives in from the right, brakes, and settles on its suspension.
 - **Assembly:** the section pins while a Three.js wheel (`wheel.js`) comes apart along its axle into tyre, rim, disc, caliper and lug nuts. Each part lights up a step of how a build comes together. The scene renders only while on screen. Without WebGL, the `wheel-exploded` sketch is shown instead.

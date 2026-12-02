@@ -47,7 +47,7 @@ $('#folders').innerHTML = PROJECTS.map((p, i) => `
   <div class="rv">
     <a class="folder" href="${esc(p.url)}" aria-label="${esc(p.title)}">
       <span class="tab"></span><span class="bk"></span>
-      <span class="paper"><img class="paper-art" src="assets/cars/${VIEWS[i % VIEWS.length]}.webp" alt=""><span class="relative inline-block rounded-[2px] bg-[#e9e9e7] px-[5px] py-px text-[9px] font-bold uppercase tracking-[.04em]">${esc(p.tag)}</span><b class="relative mt-[3px] block truncate text-[clamp(11.5px,.9vw,13.5px)] leading-[1.2] tracking-[-.02em]">${esc(p.title)}</b><small class="relative mt-px block truncate text-[10px] leading-[1.2] text-[#444] [transform:rotate(1.5deg)]">${esc(p.stack)}</small></span>
+      <span class="paper"><img class="paper-art" src="assets/cars/${VIEWS[i % VIEWS.length]}.webp" alt=""><span class="relative inline-block rounded-[2px] bg-[#e9e9e7] px-[5px] py-px text-[10px] font-bold uppercase tracking-[.04em]">${esc(p.tag)}</span><b class="relative mt-[3px] block truncate text-[clamp(11.5px,.9vw,13.5px)] leading-[1.2] tracking-[-.02em]">${esc(p.title)}</b><small class="relative mt-px block truncate text-[11px] leading-[1.2] text-[#444] [transform:rotate(1.5deg)]">${esc(p.stack)}</small></span>
       <span class="pocket"><b class="text-[clamp(13px,1.15vw,16.5px)] leading-[1.15] tracking-[-.03em]">${esc(p.title)}</b><i class="arr grid size-[30px] flex-none place-items-center rounded-md bg-[#2f2f31] text-white not-italic">${arrow}</i></span>
     </a>
     <p class="mt-3 pl-[3px] text-[12px] uppercase tracking-[.01em] text-mute">${esc(p.tag)} <a class="whitespace-nowrap text-[12.5px] font-semibold normal-case text-ink" href="${esc(p.url)}">View details ↗</a></p>
@@ -101,6 +101,10 @@ function drawTimeline() {
 let buildRaceCar = null;
 const tlObs = new ResizeObserver(drawTimeline); tlObs.observe(tl);
 
+/* The loading intro (loader.js) resolves HK.introDone when it starts revealing the page;
+   without an intro it is already resolved. The hero's own entrance waits for it. */
+const introDone = (window.HK && window.HK.introDone) || Promise.resolve();
+
 /* ---------- Smooth scrolling (Lenis driven by GSAP's ticker) ---------- */
 let lenis = null;
 if (hasGsap && window.Lenis && !reduce) {
@@ -108,6 +112,7 @@ if (hasGsap && window.Lenis && !reduce) {
   lenis.on('scroll', ST.update);
   G.ticker.add(t => lenis.raf(t * 1000));
   G.ticker.lagSmoothing(0);
+  if (root.classList.contains('intro')) { lenis.stop(); introDone.then(() => { lenis.start(); ST.refresh(); }); }
 }
 document.addEventListener('click', e => {
   const a = e.target.closest('a[href^="#"]');
@@ -149,11 +154,13 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') { setMenu(fa
 const typed = $('#typed'), phrases = typed.dataset.phrases.split('|');
 if (hasGsap && !reduce) {
   G.to('#caret', { opacity: 0, duration: .5, repeat: -1, yoyo: true, ease: 'steps(1)' });
-  const tw = G.timeline({ repeat: -1, delay: 2.4 });
-  phrases.forEach((p, i) => {
-    const next = phrases[(i + 1) % phrases.length], del = { n: p.length }, add = { n: 0 };
-    tw.to(del, { n: 0, duration: p.length * .028, ease: 'none', onUpdate: () => { typed.textContent = p.slice(0, Math.round(del.n)); } }, i ? '+=2.4' : 0)
-      .to(add, { n: next.length, duration: next.length * .055, ease: 'none', onUpdate: () => { typed.textContent = next.slice(0, Math.round(add.n)); } }, '+=.15');
+  introDone.then(() => {
+    const tw = G.timeline({ repeat: -1, delay: 2.4 });
+    phrases.forEach((p, i) => {
+      const next = phrases[(i + 1) % phrases.length], del = { n: p.length }, add = { n: 0 };
+      tw.to(del, { n: 0, duration: p.length * .028, ease: 'none', onUpdate: () => { typed.textContent = p.slice(0, Math.round(del.n)); } }, i ? '+=2.4' : 0)
+        .to(add, { n: next.length, duration: next.length * .055, ease: 'none', onUpdate: () => { typed.textContent = next.slice(0, Math.round(add.n)); } }, '+=.15');
+    });
   });
 }
 
@@ -183,8 +190,8 @@ setTimeout(() => { if (!HK.wheelReady) { $('#wheelCanvas').hidden = true; $('#wh
 if (hasGsap && !reduce) {
   root.classList.add('flight');
 
-  // Hero entrance
-  const intro = G.timeline({ defaults: { ease: 'power4.out' } });
+  // Hero entrance (held until the loading intro starts its reveal)
+  const intro = G.timeline({ paused: true, defaults: { ease: 'power4.out' } });
   intro.from('.hero-line', { yPercent: 55, autoAlpha: 0, rotationX: -40, transformOrigin: '50% 100%', transformPerspective: 900, duration: 1.3, stagger: .14 })
        .from('.hero .chev', { x: i => (i ? 46 : -46), autoAlpha: 0, duration: 1.1 }, '-=1')
        .from('.hero-fade', { y: 24, autoAlpha: 0, duration: 1, stagger: .1 }, '-=.8')
@@ -207,9 +214,10 @@ if (hasGsap && !reduce) {
 
   // Hero blueprint plates drift; dimension lines draw outward from their labels
   $$('.hero-plates .plate').forEach((pl, i) => G.to(pl, { yPercent: i % 2 ? -22 : -12, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } }));
-  G.from('.hero-plates .plate', { autoAlpha: 0, scale: .94, duration: 1.6, stagger: .12, ease: 'power2.out', delay: .4 });
-  G.from('.hero-dim > i', { scaleX: 0, scaleY: 0, duration: 1.2, ease: 'power3.inOut', delay: .9, stagger: .08 });
-  G.from('.hero-dim > span', { autoAlpha: 0, duration: .6, delay: 1.3 });
+  intro.from('.hero-plates .plate', { autoAlpha: 0, scale: .94, duration: 1.6, stagger: .12, ease: 'power2.out' }, .4)
+       .from('.hero-dim > i', { scaleX: 0, scaleY: 0, duration: 1.2, ease: 'power3.inOut', stagger: .08 }, .9)
+       .from('.hero-dim > span', { autoAlpha: 0, duration: .6, ease: 'none' }, 1.3);
+  introDone.then(() => intro.play());
 
   // Spec sheet: the car drives in from the right, brakes, settles on its springs
   const carTl = G.timeline({ scrollTrigger: { trigger: '.car-stage', start: 'top 92%', end: 'center 55%', scrub: 1.2 } });

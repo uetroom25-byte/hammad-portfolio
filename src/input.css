@@ -183,6 +183,37 @@
   @media (min-width: 900px) { .racecar { display: block; } }
   .racecar img { transform: scaleX(-1); }
 
+  /* ---------- loading intro (loader.js) ---------- */
+  /* touch screens: grow small controls' tap area to about 44px without changing how they look */
+  @media (pointer: coarse) {
+    .hit { position: relative; }
+    .hit::after { content: ""; position: absolute; inset: -10px -6px; }
+  }
+  .no-intro #loader { display: none; }
+  html.intro-lock, html.intro-lock body { overflow: hidden; }
+  #loader { --ink: #111; --red: #c62828; font-family: var(--font-sans); user-select: none; }
+  #loader .ld-lines path { fill: none; stroke: rgb(17 17 17 / .28); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  #loader .ld-dot { position: absolute; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: var(--ink); }
+  #loader .ld-mark { display: flex; gap: 5px; }
+  #loader .ld-mark i { display: block; width: 7px; height: 22px; background: var(--ink); transform: skewX(-28deg); }
+  #loader .ld-mark i.r { background: var(--red); }
+  #loader .ld-mark.small i { width: 4px; height: 11px; }
+  #loader .ld-name { margin: 0; font-style: italic; font-weight: 900; text-transform: uppercase; letter-spacing: -.035em; line-height: .86;
+    font-size: clamp(40px, min(8.4vw, 15vh), 128px); color: var(--ink); text-shadow: 0 10px 18px rgb(0 0 0 / .08); z-index: 2; }
+  #loader .ld-tag { margin-left: .18em; font-size: .42em; font-weight: 600; font-style: normal; letter-spacing: 0; vertical-align: .2em; }
+  #loader .ld-progress { font-size: 10.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: rgb(17 17 17 / .6); }
+  #loader .ld-bar { position: relative; display: block; width: clamp(56px, 14vw, 180px); height: 1px; background: rgb(17 17 17 / .18); }
+  #loader .ld-bar b { position: absolute; inset: 0; background: var(--ink); transform-origin: 0 50%; transform: scaleX(0); }
+  #loader .ld-done { margin: 0; font-size: clamp(15px, 2.2vw, 30px); font-weight: 800; letter-spacing: .38em; text-transform: uppercase; padding-left: .38em; }
+  #loader .ld-rule { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 14px 0 0; }
+  #loader .ld-rule > i { display: block; width: clamp(40px, 7vw, 90px); height: 1px; background: rgb(17 17 17 / .35); }
+  #loader .ld-ring circle, #loader .ld-ring path { fill: none; stroke: rgb(17 17 17 / .22); stroke-width: .25; }
+  #loader .ld-slash { position: absolute; top: -60%; left: 0; width: 13vw; height: 220%; background: var(--red); transform: translateX(-160vw) rotate(24deg); z-index: 3; }
+  #loader .ld-slash.ink { width: 3vw; background: var(--ink); }
+  #loader .ld-skip { z-index: 5; }
+  /* hidden until loader.js animates them in (if it never runs, head script removes the loader) */
+  .intro #loader .ld-l1, .intro #loader .ld-l2, .intro #loader .ld-mark, .intro #loader .ld-progress, .intro #loader .ld-complete, .intro #loader .ld-dot { opacity: 0; }
+
   /* folder paper thumbnail */
   .folder .paper .paper-art { position: absolute; right: 4%; bottom: 6%; height: 70%; width: auto; opacity: .38; }
 
