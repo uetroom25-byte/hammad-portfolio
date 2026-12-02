@@ -1,0 +1,99 @@
+/*
+  VOICE  quiet, confident engineer's portfolio: monochrome, lots of air
+  IDEA   a printed type specimen + a desk of folders, rebuilt from the reference video
+  PICTURE the portrait card that flips through 3D space from hero to About; a crowd that walks on click
+  COLOUR off-white paper #F2F1EE, ink #111, hairline greys, near-black footer #05080A
+  TYPE   Inter Tight 800, tight tracking for display; 400–600 for text
+  LAYOUT 922px column, staggered grids, footer bleeds full width
+*/
+@import "tailwindcss";
+@source "../index.html";
+@source "../script.js";
+
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+:root {
+  color-scheme: light;
+  --c-paper: #f2f1ee; --c-ink: #111111; --c-mute: #6b6b6b; --c-line: #e2e1dd;
+  --c-card: #ffffff;  --c-field: #ebeae6; --c-plate: #f7f6f3;
+  --c-btn: #111111;   --c-btn-ink: #ffffff;
+  --c-folder: #1d1d1e; --c-folder-bk: #2a2a2b;
+}
+[data-theme=dark] {
+  color-scheme: dark;
+  --c-paper: #0c0d0e; --c-ink: #f2f1ee; --c-mute: #9a9a98; --c-line: #2a2b2d;
+  --c-card: #161719;  --c-field: #1f2022; --c-plate: #1a1b1d;
+  --c-btn: #f2f1ee;   --c-btn-ink: #111111;
+  --c-folder: #232426; --c-folder-bk: #303133;
+}
+
+@theme inline {
+  --font-sans: "Inter Tight", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --color-paper: var(--c-paper);
+  --color-ink: var(--c-ink);
+  --color-mute: var(--c-mute);
+  --color-line: var(--c-line);
+  --color-card: var(--c-card);
+  --color-field: var(--c-field);
+  --color-plate: var(--c-plate);
+  --color-btn: var(--c-btn);
+  --color-btn-ink: var(--c-btn-ink);
+  --color-folder: var(--c-folder);
+  --color-folder-bk: var(--c-folder-bk);
+  --color-night: #05080a;
+  --color-pill: #141414;
+}
+@theme {
+  --breakpoint-sm: 600px;
+  --breakpoint-md: 900px;
+  --shadow-card: 0 30px 60px -22px rgb(0 0 0 / .45), 0 8px 18px -8px rgb(0 0 0 / .18);
+  --shadow-pill: 0 10px 24px -8px rgb(0 0 0 / .45);
+}
+
+@utility wrap { width: min(922px, 90vw); margin-inline: auto; }
+
+@layer base {
+  html { scroll-padding-top: 80px; }
+  body { overflow-x: clip; -webkit-font-smoothing: antialiased; }
+  :focus-visible { outline: 2px solid var(--c-ink); outline-offset: 3px; border-radius: 4px; }
+  /* Lenis */
+  html.lenis, html.lenis body { height: auto; }
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+  .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+  .lenis.lenis-stopped { overflow: hidden; }
+}
+
+@layer components {
+  /* hidden until GSAP reveals them; shown immediately if GSAP never loads */
+  .js .rv { opacity: 0; }
+  .no-gsap .rv { opacity: 1 !important; }
+
+  .chev { width: .36em; height: .5em; flex: none; fill: none; stroke: currentColor; stroke-width: 6.5; stroke-linecap: square; filter: drop-shadow(3px 3px 0 rgb(0 0 0 / .16)); margin: 0 .12em .02em 0; overflow: visible; }
+  .chev.slash { width: .62em; margin: 0 0 .02em .14em; }
+
+  .chips li { background: var(--c-card); border: 1px solid var(--c-line); border-radius: 3px; padding: 9px 11px; font-size: 16px; font-weight: 500; letter-spacing: -.02em; line-height: 1.2; }
+  .field { font: inherit; font-size: 16px; color: var(--c-ink); background: var(--c-field); border: 1px solid var(--c-line); border-radius: 8px; padding: 12px 13px; min-height: 52px; }
+  .field::placeholder { color: var(--c-mute); }
+
+  /* flying photo card */
+  .flight .slot img { visibility: hidden; }
+  .fly { display: none; }
+  .flight .fly { display: block; }
+  .fly-face { position: absolute; inset: 0; border-radius: 12px; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; box-shadow: var(--shadow-card); }
+
+  /* folder card */
+  .folder { display: block; position: relative; aspect-ratio: 216 / 214; filter: drop-shadow(0 18px 22px rgb(0 0 0 / .16)); }
+  .folder .tab { position: absolute; left: 0; top: 0; width: 33%; height: 14%; background: var(--c-folder-bk); border-radius: 6px 6px 0 0; }
+  .folder .bk { position: absolute; inset: 4% 0 0; background: var(--c-folder-bk); border-radius: 2px 10px 10px 10px; }
+  .folder .paper { position: absolute; left: 11%; top: 6%; width: 93%; height: 44%; background: #fff; color: #111; border-radius: 4px; padding: 4.5% 6.5%; transform: rotate(3deg); transform-origin: 0 0; box-shadow: 0 4px 10px rgb(0 0 0 / .18); }
+  .folder .pocket { position: absolute; inset: 42% 0 0; background: var(--c-folder); border-radius: 6px 6px 10px 10px; display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; padding: 0 6% 9%; color: #fff; }
+  .folder .pocket::before { content: ""; position: absolute; left: 0; top: -8px; width: 45%; height: 12px; background: #deddd9; border-radius: 6px 6px 0 0; }
+
+  /* timeline */
+  .tl-svg path { fill: none; stroke: var(--c-ink); stroke-width: 1.4; }
+  .node::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c-ink); }
+
+  /* crowd */
+  .fig { position: absolute; will-change: transform; }
+  .fig svg { display: block; width: 100%; height: 100%; overflow: visible; }
+}
