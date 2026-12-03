@@ -381,14 +381,22 @@ function engineSound(ctx, dest, t) {
   [saw, saw2, sub, lfo, noise].forEach(n => { n.start(t); n.stop(t + END); });
   saw.onended = () => out.disconnect();
 }
+// One audio context for the whole page (the loading intro uses it too, via HK.audio / HK.engineSound).
 let audioCtx = null;
-function vroom() {
+window.HK = window.HK || {};
+HK.audio = () => {
   const AC = window.AudioContext || window.webkitAudioContext;
-  if (!AC) return;
+  if (!audioCtx && HK.earlyAudio) audioCtx = HK.earlyAudio;   // started by the head script on intro loads
+  if (!audioCtx && AC) { try { audioCtx = new AC(); } catch (e) { /* no sound is fine */ } }
+  return audioCtx;
+};
+HK.engineSound = engineSound;
+function vroom() {
+  const ctx = HK.audio();
+  if (!ctx) return;
   try {
-    audioCtx = audioCtx || new AC();            // created on the click itself, so browsers allow it to play
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    engineSound(audioCtx, audioCtx.destination, audioCtx.currentTime + .02);
+    if (ctx.state === 'suspended') ctx.resume();   // the click itself lets browsers start audio
+    engineSound(ctx, ctx.destination, ctx.currentTime + .02);
   } catch (e) { /* no sound is fine */ }
 }
 

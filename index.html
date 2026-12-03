@@ -26,7 +26,8 @@
     var HK = window.HK = window.HK || {}, intro = false;
     try { intro = !sessionStorage.getItem('hk-intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
     d.classList.add(intro ? 'intro' : 'no-intro');
-    if (intro) { d.classList.add('intro-lock'); if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; }
+    if (intro) { try { var AC = window.AudioContext || window.webkitAudioContext; if (AC) { HK.earlyAudio = new AC(); HK.earlyAudio.resume(); } } catch (e) {}   // intro sound: start the audio engine while the page loads
+      d.classList.add('intro-lock'); if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; }
     HK.introDone = new Promise(function (res) { HK.reveal = function () { if (!HK.revealed) { HK.revealed = true; res(); } }; });
     HK.endIntro = function () {
       HK.reveal();

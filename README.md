@@ -54,6 +54,8 @@ The first time the site opens in a browser tab, `loader.js` plays a short intro,
 2. An original sports coupe, built in Three.js in the same paper-and-ink style, assembles from its parts: chassis, wheels, engine, seats, body panels, cabin, glass, wing, splitter.
 3. The car launches off to the right behind a red slash, "Loading complete" appears, and the page is revealed by a diagonal wipe as the hero animates in.
 
+Sound: whooshes as the name streaks in, clanks and thunks as each part lands, a rumble as each wheel rolls in, a suspension thump, the footer's "vroom vroom" engine for the launch, a chime for "Loading complete" and a whoosh as the page wipes in. Everything is synthesised with the Web Audio API (`makeSfx()` in `loader.js`), so there are no audio files. Sound is always on, with no toggle. Browsers only allow sound after the visitor clicks, taps or presses a key, though, and on a first visit the intro plays before that. So the first click, tap or key press anywhere starts the sound, even one that skips the intro, and the sounds from then on play. Where the browser allows sound straight away, it plays from the start.
+
 How it behaves:
 - The loading bar waits for the page and its fonts, but never more than 2.5 s extra.
 - **Skip intro**, Esc, Enter or a click jumps straight to the reveal.

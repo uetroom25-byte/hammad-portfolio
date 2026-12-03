@@ -61,12 +61,13 @@ function run() {
   tl.to(S, { shadow: 1, duration: 2.3, ease: 'power1.inOut' }, 1.1)
     .to(S, { orbit: 1, duration: 4.4, ease: 'sine.inOut' }, 0);
 
-  /* 3.5 — wait for the real page load (max 2.5 s), finish the bar */
+  /* 3.18 — wait for the real page load (max 2.5 s), then finish the bar. The wait sits before
+     the engine starts (3.22), so after it everything runs to a fixed clock and the sound stays in sync. */
   tl.call(() => {
     if (isReady) return;
     tl.pause();
     Promise.race([ready, new Promise(r => setTimeout(r, 2500))]).then(() => tl.resume());
-  }, null, 3.48)
+  }, null, 3.18)
     .to(prog, { v: 100, duration: .3, ease: 'power2.out', onUpdate: setPct }, 3.5);
 
   /* 3.55 — settle on the springs, 3.8 — rock back, 3.95 — launch */
@@ -96,14 +97,47 @@ function run() {
       { clipPath: 'polygon(120% 0%, 140% 0%, 140% 100%, 100% 100%)', duration: .75, ease: 'power3.inOut' }, 'exit')
     .fromTo('#loader .ld-slash:not(.ink)', { x: '-25vw' }, { x: '125vw', duration: .75, ease: 'power3.inOut', immediateRender: false }, 'exit');   // rides the wipe's edge
 
+  /* ---------- sound cues (see makeSfx); silent until sound is on ---------- */
+  const sfx = makeSfx();
+  const cue = (at, fn) => tl.call(fn, null, at);
+  cue(.35, () => sfx.whoosh(.55, 250, 2200, .3));                 // HAMMAD streaks in
+  cue(.72, () => sfx.whoosh(.5, 200, 1800, .26));                 // KHAN
+  const LAND = {                                                  // what each part sounds like when it lands
+    chassis: () => { sfx.clank(180, .32, .5); sfx.thunk(.45); },
+    engine: () => { sfx.thunk(.6, 110, 40, .35); sfx.clank(140, .26, .45); },
+    seats: () => sfx.thunk(.3, 160, 70, .2),
+    bodyMid: () => { sfx.thunk(.4); sfx.clank(320, .2, .3); },
+    bodyFront: () => { sfx.thunk(.36); sfx.clank(360, .18, .3); },
+    bodyRear: () => { sfx.thunk(.36); sfx.clank(290, .18, .3); },
+    cabin: () => { sfx.thunk(.36); sfx.clank(260, .18, .3); },
+    glass: () => { sfx.tick(3200, .1); sfx.clank(1400, .09, .25); },
+    wing: () => { sfx.clank(480, .2, .3); sfx.tick(2200, .07); },
+    splitter: () => sfx.clank(560, .18, .25),
+    details: () => { sfx.tick(2400, .08); sfx.tick(2900, .07, .07); sfx.tick(2600, .07, .14); },
+  };
+  SCHEDULE.forEach(([n, at, d]) => {
+    if (n.startsWith('wheel')) {                                   // wheels roll in, then drop onto the axle
+      cue(at, () => sfx.rumble(d * .6, .2));
+      cue(at + d * .6, () => { sfx.thunk(.3, 120, 55, .2); sfx.tick(1800, .06); });
+    } else cue(at + d * .5, LAND[n]);
+  });
+  cue(3.22, () => sfx.engine());                                  // vroom vroom (3.38, 3.74), launch at 3.95
+  cue(3.55, () => sfx.thunk(.45, 90, 40, .3));                    // settles on its springs
+  cue(4.0, () => sfx.whoosh(.7, 300, 3000, .4));                 // red slash
+  cue(4.35, () => sfx.chime());                                   // LOADING COMPLETE
+  cue(tl.labels.exit + .01, () => sfx.whoosh(.75, 200, 2600, .45)); // the page wipes in
+
   /* skip: button, Esc / Enter / Space, or a click anywhere */
   const skip = () => {
     if (tl.time() >= tl.labels.exit - .02) return;
+    sfx.cutEngine();
     tl.seek('exit', true).resume();
   };
   q('#ldSkip').addEventListener('click', e => { e.stopPropagation(); skip(); });
   loader.addEventListener('click', skip);
-  const onKey = e => { if (['Escape', 'Enter', ' '].includes(e.key)) { e.preventDefault(); skip(); } };
+  const onKey = e => {
+    if (['Escape', 'Enter', ' '].includes(e.key)) { e.preventDefault(); skip(); }
+  };
   addEventListener('keydown', onKey);
   q('#ldSkip').focus({ preventScroll: true });
 
@@ -111,6 +145,7 @@ function run() {
   function finish() {
     removeEventListener('keydown', onKey);
     teardown3D();
+    sfx.release();
     HK.endIntro();
   }
 
@@ -119,6 +154,119 @@ function run() {
     if (HK.ended) return;
     teardown3D = build3D(THREE, q('#loaderCanvas'), S, part) || teardown3D;
   }).catch(() => {});
+}
+
+/* ---------- intro sounds: synthesised with Web Audio, no audio files ----------
+   Sound is always on. Browsers keep audio blocked until the visitor's first click, tap or key press,
+   though, and on a first visit the intro plays before that: the first such gesture anywhere (even one
+   that skips the intro) starts the sound. Where the browser allows audio at once, it plays from the start.
+   Cues that fall while audio is still blocked are dropped, so nothing bunches up and bursts out later. */
+function makeSfx() {
+  const ctx = HK.audio && HK.audio();
+  const quiet = { whoosh() {}, thunk() {}, clank() {}, tick() {}, rumble() {}, chime() {}, engine() {}, cutEngine() {}, release() {} };
+  if (!ctx) return quiet;
+
+  const master = ctx.createGain();
+  const comp = ctx.createDynamicsCompressor();
+  master.connect(comp).connect(ctx.destination);
+  const engineBus = ctx.createGain(); engineBus.connect(master);
+  const noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+  const nd = noiseBuf.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+
+  const GESTURES = ['pointerdown', 'pointerup', 'touchend', 'keydown', 'click'];
+  const unlock = () => {
+    if (ctx.state === 'running') return GESTURES.forEach(t => removeEventListener(t, unlock, true));
+    ctx.resume().catch(() => {});
+  };
+  GESTURES.forEach(t => addEventListener(t, unlock, true));
+  unlock();                                                // plays at once where the browser allows it
+  // cues that fire while audio is still starting are held briefly, and played when it starts
+  // if they are less than half a second old; older ones are dropped
+  let held = [];
+  ctx.addEventListener('statechange', () => {
+    if (ctx.state !== 'running') return;
+    const t = performance.now(), due = held.filter(h => t - h.at < 500); held = [];
+    due.forEach(h => api[h.name](...h.args));
+  });
+
+  const live = () => ctx.state === 'running';            // a suspended context would bunch cues up
+  const now = (delay = 0) => ctx.currentTime + .01 + delay;
+  const env = (g, t, peak, attack, decay) => {
+    g.gain.setValueAtTime(.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + attack);
+    g.gain.exponentialRampToValueAtTime(.0001, t + attack + decay);
+    return t + attack + decay;
+  };
+  const noise = (t, end, ...chain) => {
+    const n = ctx.createBufferSource(); n.buffer = noiseBuf; n.loop = true;
+    chain.reduce((a, b) => a.connect(b), n).connect(master);
+    n.start(t, Math.random() * .5); n.stop(end + .05);
+  };
+  const filter = (type, f, Q = 1) => { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = Q; return b; };
+  const tone = (type, f, t, end, g) => { const o = ctx.createOscillator(); o.type = type; o.frequency.value = f; o.connect(g); o.start(t); o.stop(end + .05); return o; };
+
+  const api = {
+    // air rushing past: noise through a band-pass that sweeps up
+    whoosh(dur, f0, f1, peak) {
+      if (!live()) return; const t = now();
+      const bp = filter('bandpass', f0, 1.4), g = ctx.createGain();
+      bp.frequency.setValueAtTime(f0, t); bp.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      noise(t, env(g, t, peak, dur * .55, dur * .45), bp, g);
+    },
+    // a heavy part landing: a falling low sine plus a dull knock
+    thunk(peak = .4, f0 = 150, f1 = 60, dur = .25) {
+      if (!live()) return; const t = now();
+      const g = ctx.createGain(); g.connect(master);
+      const o = tone('sine', f0, t, env(g, t, peak, .005, dur), g);
+      o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur * .6);
+      const ng = ctx.createGain(); noise(t, env(ng, t, peak * .5, .002, .06), filter('lowpass', 600), ng);
+    },
+    // metal on metal: inharmonic partials that ring briefly, plus a bright click
+    clank(f, peak = .2, decay = .3) {
+      if (!live()) return; const t = now();
+      [[1, 1], [2.76, .6], [5.4, .35], [8.93, .2]].forEach(([m, k], i) => {
+        const g = ctx.createGain(); g.connect(master);
+        tone('triangle', f * m, t, env(g, t, peak * k, .002, decay / (1 + i * .6)), g);
+      });
+      const ng = ctx.createGain(); noise(t, env(ng, t, peak * .6, .001, .03), filter('highpass', 2000), ng);
+    },
+    // small parts clicking into place
+    tick(f = 2600, peak = .08, delay = 0) {
+      if (!live()) return; const t = now(delay);
+      const g = ctx.createGain(); g.connect(master);
+      tone('sine', f, t, env(g, t, peak, .001, .07), g);
+    },
+    // a wheel rolling in: low, rough noise that swells and fades
+    rumble(dur, peak = .2) {
+      if (!live()) return; const t = now();
+      const g = ctx.createGain();
+      noise(t, env(g, t, peak, dur * .5, dur * .5), filter('lowpass', 320, .8), g);
+    },
+    // LOADING COMPLETE: two soft bell notes a fifth apart
+    chime() {
+      if (!live()) return;
+      [[880, 0, .5], [1318.5, .09, .42], [1760, .09, .14]].forEach(([f, d, peak]) => {
+        const t = now(d), g = ctx.createGain(); g.connect(master);
+        tone('sine', f, t, env(g, t, peak, .01, 1.4), g);
+      });
+    },
+    // the same engine as the footer car: two blips, then the launch
+    engine() {
+      if (!live() || !HK.engineSound) return;
+      engineBus.gain.setValueAtTime(.3, ctx.currentTime);   // quieter than the footer: the chime and whooshes play over it
+      try { HK.engineSound(ctx, engineBus, now()); } catch (e) {}
+    },
+    cutEngine() { engineBus.gain.setTargetAtTime(0, ctx.currentTime, .05); },
+    release() {
+      GESTURES.forEach(t => removeEventListener(t, unlock, true));
+      setTimeout(() => master.disconnect(), 1500);           // let the last sounds ring out
+    },
+  };
+  ['whoosh', 'thunk', 'clank', 'tick', 'rumble', 'chime', 'engine'].forEach(name => {
+    const play = api[name];
+    api[name] = (...args) => (live() ? play(...args) : held.push({ name, args, at: performance.now() }));
+  });
+  return api;
 }
 
 function build3D(THREE, canvas, S, part) {
